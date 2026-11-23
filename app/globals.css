@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@custom-variant dark (&:is(.dark *));
+@theme inline { --color-sidebar: var(--sidebar); --color-sidebar-foreground: var(--sidebar-foreground); --color-background: var(--background); --color-foreground: var(--foreground); --color-card: var(--card); --color-card-foreground: var(--card-foreground); --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground); --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground); --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground); --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground); --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground); --color-destructive: var(--destructive); --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring); --radius-sm: calc(var(--radius) * .6); --radius-md: calc(var(--radius) * .8); --radius-lg: var(--radius); --radius-xl: calc(var(--radius) * 1.4); }
+:root { color-scheme: light; --background: oklch(.965 .012 92); --foreground: oklch(.23 .025 145); --card: oklch(.985 .008 92); --card-foreground: oklch(.23 .025 145); --popover: oklch(.985 .008 92); --popover-foreground: oklch(.23 .025 145); --primary: oklch(.39 .07 150); --primary-foreground: oklch(.98 .01 92); --secondary: oklch(.91 .035 112); --secondary-foreground: oklch(.29 .05 145); --muted: oklch(.93 .018 92); --muted-foreground: oklch(.5 .025 145); --accent: oklch(.82 .08 78); --accent-foreground: oklch(.27 .04 145); --destructive: oklch(.58 .18 27); --border: oklch(.86 .025 92); --input: oklch(.86 .025 92); --ring: oklch(.48 .09 150); --sidebar: oklch(.25 .045 145); --sidebar-foreground: oklch(.94 .02 92); --radius: .35rem; }
+.dark { color-scheme: dark; --background: oklch(.17 .025 145); --foreground: oklch(.93 .02 92); --card: oklch(.21 .03 145); --card-foreground: oklch(.93 .02 92); --popover: oklch(.23 .035 145); --popover-foreground: oklch(.93 .02 92); --primary: oklch(.68 .1 145); --primary-foreground: oklch(.16 .025 145); --secondary: oklch(.28 .04 145); --secondary-foreground: oklch(.9 .02 92); --muted: oklch(.25 .03 145); --muted-foreground: oklch(.72 .025 92); --accent: oklch(.68 .1 78); --accent-foreground: oklch(.17 .025 145); --destructive: oklch(.65 .18 25); --border: oklch(.34 .04 145); --input: oklch(.34 .04 145); --ring: oklch(.68 .1 145); --sidebar: oklch(.2 .035 145); --sidebar-foreground: oklch(.93 .02 92); }
+.dark .bg-white { background-color: var(--card); }
+.dark .bg-slate-50, .dark .bg-slate-100 { background-color: var(--muted); }
+.dark .text-slate-900, .dark .text-slate-800, .dark .text-slate-700, .dark .text-slate-600 { color: var(--foreground); }
+.dark .text-slate-500, .dark .text-slate-400 { color: var(--muted-foreground); }
+.dark .border-slate-200, .dark .border-slate-100, .dark .border-slate-50 { border-color: var(--border); }
+.dark .bg-indigo-50, .dark .bg-indigo-50\/50 { background-color: color-mix(in oklab, var(--accent) 55%, var(--card)); }
+.dark .text-indigo-950, .dark .text-indigo-900, .dark .text-indigo-800, .dark .text-indigo-700, .dark .text-indigo-600 { color: var(--accent-foreground); }
+.dark .bg-emerald-50 { background-color: color-mix(in oklab, oklch(.68 .16 155) 16%, var(--card)); }
+.dark .text-emerald-700 { color: oklch(.78 .14 155); }
+.dark .bg-amber-50 { background-color: color-mix(in oklab, oklch(.78 .15 85) 16%, var(--card)); }
+.dark .text-amber-700 { color: oklch(.84 .14 85); }
+.dark .bg-slate-950\/30 { background-color: color-mix(in oklab, oklch(.05 .02 260) 72%, transparent); }
+.editorial-display { font-family: Georgia, 'Times New Roman', serif; letter-spacing: -.035em; }
+.font-sans { font-family: Arial, Helvetica, sans-serif; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+@layer base { * { @apply border-border outline-ring/50; } body { @apply bg-background text-foreground; } }

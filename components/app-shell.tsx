@@ -1,0 +1,32 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import { useRouter } from 'next/navigation'
+import * as icons from 'lucide-react'
+import { Bell, ChevronDown, CircleHelp, Menu, Moon, Sun, X, type LucideIcon } from 'lucide-react'
+import { navGroups } from '@/lib/sample-data'
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
+  const router = useRouter()
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [userEmail, setUserEmail] = useState<string | null>(null)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [dark, setDark] = useState(false)
+  useEffect(() => { const saved = window.localStorage.getItem('skill-issue-theme'); const next = saved === 'dark'; setDark(next); document.documentElement.classList.toggle('dark', next); createClient().auth.getUser().then(({ data }: { data: { user: { email?: string | null } | null } }) => setUserEmail(data.user?.email ?? null)) }, [])
+  async function signOut() { await createClient().auth.signOut(); router.push('/auth/login') }
+  if (pathname === '/' || pathname.startsWith('/auth')) return <>{children}</>
+  function toggleTheme() { const next = !dark; setDark(next); document.documentElement.classList.toggle('dark', next); window.localStorage.setItem('skill-issue-theme', next ? 'dark' : 'light') }
+  return <div className="min-h-screen bg-background text-foreground">
+    <aside className={`fixed inset-y-0 left-0 z-40 flex w-[252px] flex-col bg-sidebar text-sidebar-foreground transition-transform lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <div className="flex h-[78px] items-center justify-between border-b border-white/10 px-6"><Link href="/dashboard" className="flex items-center gap-3" onClick={() => setMobileOpen(false)}><span className="grid size-9 place-items-center rounded-xl bg-[var(--accent)] text-lg font-bold text-[#26352b] shadow-sm">S</span><span><span className="block text-[17px] font-semibold tracking-tight">Skill Issue</span><span className="block text-[10px] uppercase tracking-[0.18em] text-[#cbd4c4]/70">Learning intelligence</span></span></Link><button className="lg:hidden" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X /></button></div>
+      <nav className="flex-1 overflow-y-auto px-3 py-5">{navGroups.map(group => <div key={group.label} className="mb-6"><p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#cbd4c4]/70">{group.label}</p>{group.items.map(item => { const Icon = icons[item.icon as keyof typeof icons] as LucideIcon; const active = pathname === item.href; return <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} className={`mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors ${active ? 'bg-white/10 text-white shadow-sm' : 'text-slate-300 hover:bg-muted/8 hover:text-white'}`}><Icon className={active ? 'text-[#a99fff]' : 'text-[#cbd4c4]/70'} size={17} />{item.label}{active && <span className="ml-auto size-1.5 rounded-full bg-[#a99fff]" />}</Link>})}</div>)}</nav>
+      <div className="border-t border-white/10 p-4"><div className="rounded-xl bg-white/7 p-3"><div className="mb-2 flex items-center justify-between"><span className="text-xs font-medium">Evidence refresh</span><span className="size-2 rounded-full bg-emerald-400" /></div><p className="text-[11px] leading-4 text-[#cbd4c4]/70">Last synced 8 minutes ago</p><div className="mt-3 h-1 rounded-full bg-white/10"><div className="h-1 w-[82%] rounded-full bg-emerald-400" /></div></div></div>
+    </aside>
+    {mobileOpen && <button className="fixed inset-0 z-30 bg-slate-950/30 lg:hidden" onClick={() => setMobileOpen(false)} aria-label="Close navigation overlay" />}
+    <div className="lg:pl-[252px]"><header className="sticky top-0 z-20 flex h-[78px] items-center justify-between border-b border-border/80 bg-background/90 px-5 backdrop-blur-md sm:px-8"><div className="flex items-center gap-3"><button className="rounded-lg p-2 hover:bg-muted lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={20} /></button><div><p className="hidden text-[11px] font-medium text-[#cbd4c4]/70 sm:block">Workspace / Learning intelligence</p><h1 className="text-lg font-semibold tracking-tight">{pathname === '/dashboard' ? 'Overview' : (navGroups.flatMap(g => g.items).find(i => i.href === pathname)?.label ?? 'Workspace')}</h1></div></div><div className="flex items-center gap-2 sm:gap-4"><button onClick={toggleTheme} className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button><button className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Help"><CircleHelp size={18} /></button><button className="relative rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Notifications"><Bell size={18} /><span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-[#7c6cf2]" /></button><div className="hidden h-7 w-px bg-slate-200 sm:block" /><div className="relative"><button onClick={() => setProfileOpen(value => !value)} aria-expanded={profileOpen} aria-haspopup="menu" className="flex items-center gap-2 rounded-lg p-1.5 hover:bg-muted"><span className="grid size-8 place-items-center rounded-lg bg-[#dce1ff] text-xs font-semibold text-[#4e4ab1]">{userEmail?.slice(0, 2).toUpperCase() ?? 'JD'}</span><span className="hidden text-left sm:block"><span className="block max-w-[150px] truncate text-xs font-semibold">{userEmail ?? 'Learner'}</span><span className="block text-[10px] text-muted-foreground">Authenticated learner</span></span><ChevronDown size={14} className="hidden text-muted-foreground sm:block" /></button>{profileOpen && <div role="menu" className="absolute right-0 top-12 z-50 w-52 rounded-lg border border-border bg-card p-2 shadow-lg"><p className="truncate px-3 py-2 text-xs text-muted-foreground">{userEmail ?? 'Signed in'}</p><button role="menuitem" onClick={signOut} className="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted">Log out</button></div>}</div></div></header><main className="mx-auto max-w-[1500px] px-5 py-7 sm:px-8 lg:px-10">{children}</main></div>
+  </div>
+}

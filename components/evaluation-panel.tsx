@@ -1,0 +1,13 @@
+'use client'
+
+import { useState } from 'react'
+import { Play, ShieldCheck } from 'lucide-react'
+
+type Report = { mode?: string; k?: number; metrics?: Array<{ name: string; value: number | null; numerator: number; denominator: number; defined: boolean; definition: string }>; baselines?: Array<{ name: string; status: string }>; reproducible?: boolean; runtime_seconds?: number; throughput_rows_per_second?: number; limitations?: string[]; error?: string }
+
+export function EvaluationPanel() {
+  const [report, setReport] = useState<Report | null>(null)
+  const [busy, setBusy] = useState(false)
+  async function run() { setBusy(true); try { setReport(await (await fetch('/api/evaluation/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'starter', k: 5 }) })).json()) } finally { setBusy(false) } }
+  return <div className="space-y-4"><div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-100 bg-indigo-50/60 p-5"><div><h3 className="text-sm font-semibold text-indigo-950">Chronological evaluation</h3><p className="mt-1 text-xs text-indigo-900/70">Starter synthetic split, K=5, with undefined denominators shown explicitly.</p></div><button onClick={run} disabled={busy} className="flex items-center gap-2 rounded-lg bg-[#18243a] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"><Play size={14} />{busy ? 'Running…' : 'Run evaluation'}</button></div>{report?.error ? <p className="rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{report.error}</p> : report?.metrics && <><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{report.metrics.map(metric => <div key={metric.name} className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">{metric.name.replaceAll('_', ' ')}</p><p className="mt-2 text-xl font-semibold">{metric.defined ? `${((metric.value ?? 0) * 100).toFixed(1)}%` : 'Undefined'}</p><p className="mt-1 text-[10px] text-slate-400">{metric.numerator}/{metric.denominator} · {metric.definition}</p></div>)}</div><div className="rounded-xl border border-slate-200 bg-white p-4"><div className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck size={16} className="text-emerald-600" /> Reproducible: {report.reproducible ? 'Yes' : 'No'}</div><p className="mt-2 text-xs text-slate-500">Runtime {report.runtime_seconds?.toFixed(3)}s · {report.throughput_rows_per_second?.toFixed(0)} rows/s</p><p className="mt-3 text-xs text-slate-500">Baselines: {report.baselines?.map(item => item.name).join(' · ')}</p><p className="mt-3 text-[11px] text-slate-400">{report.limitations?.join(' ')}</p></div></>}</div>
+}
